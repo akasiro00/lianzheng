@@ -22,9 +22,9 @@ jobs:
   build-linux-arm64:
     name: 银河麒麟 ARM64 (aarch64) 打包
     runs-on: ubuntu-24.04-arm
-    # 使用 Ubuntu 20.04 容器编译（glibc 2.31），确保产物兼容银河麒麟 V10 桌面系统
+    # 使用 Ubuntu 22.04 容器编译（glibc 2.35），满足 Flutter 3.50 / Dart 3.14 对 GLIBC_2.34 的最低要求
     container:
-      image: ubuntu:20.04
+      image: ubuntu:22.04
 
     steps:
       - name: 修复容器内 Git 目录权限
@@ -44,7 +44,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /opt/flutter
-          key: flutter-stable-arm64-v1
+          key: flutter-stable-arm64-v2
 
       - name: 安装 Flutter SDK (stable)
         run: |
