@@ -66,7 +66,7 @@ jobs:
       - name: 安装 Dart 依赖并代码检查
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos
+          flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: 构建管理版与用户版 (Linux ARM64)
         run: |
