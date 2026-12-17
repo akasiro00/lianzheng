@@ -1,0 +1,9 @@
+{
+  "name": "廉政档案管理工作台",
+  "short_name": "廉政档案",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F3F6FB",
+  "theme_color": "#2563EB",
+  "description": "廉政档案跨平台单机离线管理工作台"
+}

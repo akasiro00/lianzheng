@@ -1,0 +1,13 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "lianzheng_archive",
+  "version": "2.0.0",
+  "description": "廉政档案跨平台单机离线管理工作台",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.6"
+  }
+}

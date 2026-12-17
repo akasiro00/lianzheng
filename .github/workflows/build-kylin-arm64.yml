@@ -1,0 +1,120 @@
+name: Build Kylin Linux ARM64
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: '构建版本 (both / admin / user)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - admin
+          - user
+
+jobs:
+  build-linux-arm64:
+    name: 银河麒麟 ARM64 (aarch64) 打包
+    runs-on: ubuntu-24.04-arm
+    # 使用 Ubuntu 20.04 容器编译（glibc 2.31），确保产物兼容银河麒麟 V10 桌面系统
+    container:
+      image: ubuntu:20.04
+
+    steps:
+      - name: 修复容器内 Git 目录权限
+        run: |
+          apt-get update -y
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git unzip xz-utils zip \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libglu1-mesa libsqlite3-dev
+          git config --global --add safe.directory '*'
+
+      - name: 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 缓存 Flutter SDK (ARM64)
+        id: cache-flutter
+        uses: actions/cache@v4
+        with:
+          path: /opt/flutter
+          key: flutter-stable-arm64-v1
+
+      - name: 安装 Flutter SDK (stable)
+        run: |
+          if [ ! -d "/opt/flutter/bin" ]; then
+            git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /opt/flutter
+          fi
+          echo "/opt/flutter/bin" >> "$GITHUB_PATH"
+          /opt/flutter/bin/flutter config --no-analytics --enable-linux-desktop
+          /opt/flutter/bin/flutter precache --linux
+
+      - name: 缓存 Pub 依赖
+        uses: actions/cache@v4
+        with:
+          path: /root/.pub-cache
+          key: pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-
+
+      - name: 安装 Dart 依赖并代码检查
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+
+      - name: 构建管理版与用户版 (Linux ARM64)
+        run: |
+          INPUT_EDITION="${{ github.event.inputs.edition || 'both' }}"
+          if [ "$INPUT_EDITION" = "both" ]; then
+            EDITIONS="admin user"
+          else
+            EDITIONS="$INPUT_EDITION"
+          fi
+
+          mkdir -p dist
+          for ed in $EDITIONS; do
+            echo "=== Building edition: $ed ==="
+            flutter build linux --release --dart-define=EDITION="$ed"
+
+            BUNDLE_DIR="build/linux/arm64/release/bundle"
+            if [ ! -d "$BUNDLE_DIR" ]; then
+              BUNDLE_DIR="build/linux/x64/release/bundle"
+            fi
+
+            PKG_NAME="lianzheng_archive-kylin-arm64-${ed}"
+            PKG_DIR="dist/${PKG_NAME}"
+            rm -rf "$PKG_DIR"
+            cp -r "$BUNDLE_DIR" "$PKG_DIR"
+
+            cat > "${PKG_DIR}/启动工作台.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -e
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          cd "$DIR"
+          chmod +x ./lianzheng_archive
+          exec ./lianzheng_archive "$@"
+          EOF
+            chmod +x "${PKG_DIR}/启动工作台.sh" "${PKG_DIR}/lianzheng_archive"
+
+            tar -czf "dist/${PKG_NAME}.tar.gz" -C dist "${PKG_NAME}"
+          done
+          ls -lh dist/*.tar.gz
+
+      - name: 上传构建产物 (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: lianzheng-kylin-arm64
+          path: dist/*.tar.gz
+          retention-days: 30
+
+      - name: 发布 GitHub Release (仅 Tag 触发)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.tar.gz

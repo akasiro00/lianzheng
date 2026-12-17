@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "廉政档案离线管理工作台"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "廉政档案离线管理工作台主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "廉政档案工作台"
+    }
+  ]
+}
