@@ -31,7 +31,7 @@ jobs:
         run: |
           apt-get update -y
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates curl git unzip xz-utils zip \
+            ca-certificates curl git unzip xz-utils zip patchelf \
             clang cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libglu1-mesa libsqlite3-dev
           git config --global --add safe.directory '*'
@@ -92,13 +92,33 @@ jobs:
             rm -rf "$PKG_DIR"
             cp -r "$BUNDLE_DIR" "$PKG_DIR"
 
+            # 打包 glibc 2.35 运行时，使产物可在银河麒麟 V10 (glibc 2.31) 上直接运行
+            mkdir -p "${PKG_DIR}/glibc"
+            for lib in \
+              ld-linux-aarch64.so.1 \
+              libc.so.6 \
+              libm.so.6 \
+              libpthread.so.0 \
+              libdl.so.2 \
+              librt.so.1 \
+              libresolv.so.2 \
+              libstdc++.so.6 \
+              libgcc_s.so.1; do
+              if [ -e "/lib/aarch64-linux-gnu/${lib}" ]; then
+                cp -L "/lib/aarch64-linux-gnu/${lib}" "${PKG_DIR}/glibc/${lib}"
+              elif [ -e "/usr/lib/aarch64-linux-gnu/${lib}" ]; then
+                cp -L "/usr/lib/aarch64-linux-gnu/${lib}" "${PKG_DIR}/glibc/${lib}"
+              fi
+            done
+            chmod +x "${PKG_DIR}/glibc/ld-linux-aarch64.so.1"
+
             cat > "${PKG_DIR}/启动工作台.sh" << 'EOF'
           #!/usr/bin/env bash
           set -e
           DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
           cd "$DIR"
-          chmod +x ./lianzheng_archive
-          exec ./lianzheng_archive "$@"
+          chmod +x ./lianzheng_archive ./glibc/ld-linux-aarch64.so.1
+          exec ./glibc/ld-linux-aarch64.so.1 --library-path "$DIR/glibc:$DIR/lib" ./lianzheng_archive "$@"
           EOF
             chmod +x "${PKG_DIR}/启动工作台.sh" "${PKG_DIR}/lianzheng_archive"
 
@@ -113,8 +133,18 @@ jobs:
             mkdir -p "${DEB_STAGE}/usr/share/applications"
             mkdir -p "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps"
 
-            cp -r "${BUNDLE_DIR}/." "${DEB_STAGE}/opt/lianzheng-archive/"
+            cp -r "${PKG_DIR}/." "${DEB_STAGE}/opt/lianzheng-archive/"
+            rm -f "${DEB_STAGE}/opt/lianzheng-archive/启动工作台.sh"
             chmod +x "${DEB_STAGE}/opt/lianzheng-archive/lianzheng_archive"
+            patchelf \
+              --set-interpreter /opt/lianzheng-archive/glibc/ld-linux-aarch64.so.1 \
+              --set-rpath '/opt/lianzheng-archive/glibc:/opt/lianzheng-archive/lib' \
+              "${DEB_STAGE}/opt/lianzheng-archive/lianzheng_archive"
+            for so in "${DEB_STAGE}/opt/lianzheng-archive/lib/"*.so*; do
+              if [ -f "$so" ]; then
+                patchelf --set-rpath '/opt/lianzheng-archive/glibc:/opt/lianzheng-archive/lib' "$so" || true
+              fi
+            done
             ln -s /opt/lianzheng-archive/lianzheng_archive "${DEB_STAGE}/usr/local/bin/lianzheng_archive"
             cp "ohos/entry/src/main/resources/base/media/icon.png" "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps/lianzheng-archive.png"
 
@@ -167,3 +197,31 @@ jobs:
           files: |
             dist/*.deb
             dist/*.tar.gz
+
+  verify-kylin-compat:
+    name: 验证 glibc 2.31 (麒麟 V10) 兼容性
+    needs: build-linux-arm64
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: ubuntu:20.04
+    steps:
+      - name: 下载构建产物
+        uses: actions/download-artifact@v4
+        with:
+          name: lianzheng-kylin-arm64
+          path: dist
+
+      - name: 安装系统桌面基础库并模拟离线安装 .deb
+        run: |
+          apt-get update -y
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libgtk-3-0 libsqlite3-0 libstdc++6
+          DEB_FILE=$(ls dist/lianzheng-archive-*-2.0.0_arm64.deb dist/lianzheng-archive-*_2.0.0_arm64.deb 2>/dev/null | head -n 1)
+          echo "Testing: $DEB_FILE"
+          dpkg -i "$DEB_FILE"
+          echo "=== 检查动态链接库解析 ==="
+          /opt/lianzheng-archive/glibc/ld-linux-aarch64.so.1 --list /opt/lianzheng-archive/lianzheng_archive
+          if /opt/lianzheng-archive/glibc/ld-linux-aarch64.so.1 --list /opt/lianzheng-archive/lianzheng_archive | grep -q "not found"; then
+            echo "ERROR: 存在缺失的动态库"
+            exit 1
+          fi
