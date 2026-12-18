@@ -249,7 +249,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: kArchiveSections.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 6),
+                    separatorBuilder: (_, _) => const SizedBox(width: 6),
                     itemBuilder: (_, idx) {
                       final sec = kArchiveSections[idx];
                       final selected = idx == _activeIndex;
@@ -621,7 +621,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
         ...opts,
       ];
       return DropdownButtonFormField<String>(
-        value: (currentDropdownValue != null &&
+        initialValue: (currentDropdownValue != null &&
                 currentDropdownValue.isNotEmpty)
             ? currentDropdownValue
             : null,
@@ -787,7 +787,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
                       ),
                       child: ListView.separated(
                         itemCount: rows.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (_, idx) {
                           final row = rows[idx];
                           return Material(
@@ -1042,7 +1042,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
       ];
       return DropdownButtonFormField<String>(
         key: ValueKey('detail-dd-$fieldKey-$cur'),
-        value: cur.isEmpty ? '' : cur,
+        initialValue: cur.isEmpty ? '' : cur,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [

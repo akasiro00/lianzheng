@@ -61,7 +61,7 @@ class PersonFormView extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: optionsForField(entry.key, entry.value) != null
                         ? DropdownButtonFormField<String>(
-                            value:
+                            initialValue:
                                 optionsForField(entry.key, entry.value)!
                                         .contains(ctrls[entry.key]!.text)
                                     ? ctrls[entry.key]!.text
@@ -329,7 +329,7 @@ class PersonFormView extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: kArchiveSections.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (_, idx) {
                     final sec = kArchiveSections[idx];
                     final selected = idx == controller.activeSectionIndex;
@@ -574,7 +574,7 @@ class PersonFormView extends StatelessWidget {
 
     return ListView.separated(
       itemCount: kPersonInfoGroups.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
+      separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, idx) {
         final group = kPersonInfoGroups[idx];
         return NebulaCard(
@@ -691,7 +691,7 @@ class PersonFormView extends StatelessWidget {
             child: options != null
                 ? DropdownButtonFormField<String>(
                     key: ValueKey('drop-$fieldKey-$value'),
-                    value: options.contains(value) ? value : null,
+                    initialValue: options.contains(value) ? value : null,
                     isExpanded: true,
                     hint: Text('请选择$label'),
                     items: [
@@ -823,7 +823,7 @@ class PersonFormView extends StatelessWidget {
                   )
                 : ListView.separated(
                     itemCount: rows.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, idx) {
                       final row = rows[idx];
                       return Container(

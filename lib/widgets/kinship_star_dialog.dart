@@ -571,10 +571,10 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
             decoration: BoxDecoration(
               color: const Color(0xFFF4F8FE),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withOpacity(0.9), width: 1.4),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.4),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.14),
+                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.14),
                   blurRadius: 36,
                   offset: const Offset(0, 14),
                 ),
@@ -651,7 +651,7 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
                       if (_recentering)
                         Positioned.fill(
                           child: ColoredBox(
-                            color: Colors.white.withOpacity(0.45),
+                            color: Colors.white.withValues(alpha: 0.45),
                             child: const Center(child: CircularProgressIndicator()),
                           ),
                         ),
@@ -676,7 +676,7 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
       height: 50,
       padding: EdgeInsets.fromLTRB(isNarrow ? 12 : 18, 0, isNarrow ? 6 : 10, 0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.90),
+        color: Colors.white.withValues(alpha: 0.90),
         border: const Border(
           bottom: BorderSide(color: NebulaColors.divider),
         ),
@@ -843,7 +843,7 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
                       boxShadow: _maxDepth == value
                           ? [
                               BoxShadow(
-                                color: NebulaColors.cobalt.withOpacity(0.28),
+                                color: NebulaColors.cobalt.withValues(alpha: 0.28),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -1007,7 +1007,7 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
                   scale: 0.72,
                   child: Switch(
                     value: _smartLabelAvoidance,
-                    activeColor: Colors.white,
+                    activeThumbColor: Colors.white,
                     activeTrackColor: NebulaColors.cobalt,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     onChanged: (v) => setState(() => _smartLabelAvoidance = v),
@@ -1674,12 +1674,12 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
 
   BoxDecoration _floatingGlassDecoration({double radius = 14}) {
     return BoxDecoration(
-      color: Colors.white.withOpacity(0.88),
+      color: Colors.white.withValues(alpha: 0.88),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: NebulaColors.subtleBorder.withOpacity(0.95)),
+      border: Border.all(color: NebulaColors.subtleBorder.withValues(alpha: 0.95)),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF1E3A8A).withOpacity(0.07),
+          color: const Color(0xFF1E3A8A).withValues(alpha: 0.07),
           blurRadius: 14,
           offset: const Offset(0, 4),
         ),
@@ -1689,12 +1689,12 @@ class _KinshipStarDialogState extends State<KinshipStarDialog> {
 
   BoxDecoration _floatingCardDecoration() {
     return BoxDecoration(
-      color: Colors.white.withOpacity(0.95),
+      color: Colors.white.withValues(alpha: 0.95),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: NebulaColors.subtleBorder),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF1E3A8A).withOpacity(0.11),
+          color: const Color(0xFF1E3A8A).withValues(alpha: 0.11),
           blurRadius: 24,
           offset: const Offset(0, 10),
         ),
@@ -1892,7 +1892,7 @@ class _KinshipStarPainter extends CustomPainter {
 
     // 1. 同心虚线极坐标轨道圆
     final orbitPaint = Paint()
-      ..color = const Color(0xFFB5CBE4).withOpacity(0.55)
+      ..color = const Color(0xFFB5CBE4).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0 / scale;
     final radiiToDraw = ringRadii.isEmpty ? const [145.0, 270.0] : ringRadii;
@@ -1905,7 +1905,7 @@ class _KinshipStarPainter extends CustomPainter {
         center,
         radiiToDraw.last + 115,
         Paint()
-          ..color = const Color(0xFFB5CBE4).withOpacity(0.30)
+          ..color = const Color(0xFFB5CBE4).withValues(alpha: 0.30)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0 / scale,
       );
@@ -1953,7 +1953,7 @@ class _KinshipStarPainter extends CustomPainter {
       final labelCenter = labelCenters[i] ?? fallbackMid;
 
       final linePaint = Paint()
-        ..color = lineColor.withOpacity(isSelected || isFocused ? 0.96 : 0.78 * opacity)
+        ..color = lineColor.withValues(alpha: isSelected || isFocused ? 0.96 : 0.78 * opacity)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = isFocused
@@ -1992,7 +1992,7 @@ class _KinshipStarPainter extends CustomPainter {
         text: TextSpan(
           text: item.text,
           style: TextStyle(
-            color: item.color.withOpacity(item.opacity),
+            color: item.color.withValues(alpha: item.opacity),
             fontSize: item.isCrossHighlight ? 11 : 10.5,
             fontWeight: item.isSelected || item.isCrossHighlight
                 ? FontWeight.w700
@@ -2015,12 +2015,13 @@ class _KinshipStarPainter extends CustomPainter {
           ..color = (item.isCrossHighlight
                   ? const Color(0xFFFFF2F4)
                   : Colors.white)
-              .withOpacity(0.94 * item.opacity),
+              .withValues(alpha: 0.94 * item.opacity),
       );
       canvas.drawRRect(
         bgRect,
         Paint()
-          ..color = item.color.withOpacity((item.isSelected || item.isCrossHighlight ? 0.85 : 0.38) *
+          ..color = item.color.withValues(
+            alpha: (item.isSelected || item.isCrossHighlight ? 0.85 : 0.38) *
                 item.opacity,
           )
           ..style = PaintingStyle.stroke
@@ -2057,7 +2058,7 @@ class _KinshipStarPainter extends CustomPainter {
           pos,
           outerRadius + 6,
           Paint()
-            ..color = palette.halo.withOpacity(0.40)
+            ..color = palette.halo.withValues(alpha: 0.40)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
         );
       } else if (isSeniorCadre && !isDimmed) {
@@ -2065,7 +2066,7 @@ class _KinshipStarPainter extends CustomPainter {
           pos,
           outerRadius + 7,
           Paint()
-            ..color = const Color(0xFFF59E0B).withOpacity(0.34)
+            ..color = const Color(0xFFF59E0B).withValues(alpha: 0.34)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
         );
       } else if ((isSelected || isMatched) && !isDimmed) {
@@ -2074,7 +2075,7 @@ class _KinshipStarPainter extends CustomPainter {
           outerRadius + 7,
           Paint()
             ..color = (isMatched ? NebulaColors.auroraCyan : palette.stroke)
-                .withOpacity(0.24)
+                .withValues(alpha: 0.24)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
         );
       }
@@ -2088,12 +2089,12 @@ class _KinshipStarPainter extends CustomPainter {
             ..color = (isSeniorCadre && !isRoot
                     ? const Color(0xFFF59E0B)
                     : palette.halo)
-                .withOpacity(0.28 * alpha),
+                .withValues(alpha: 0.28 * alpha),
         );
         canvas.drawCircle(
           pos,
           outerRadius,
-          Paint()..color = Colors.white.withOpacity(alpha),
+          Paint()..color = Colors.white.withValues(alpha: alpha),
         );
         canvas.drawCircle(
           pos,
@@ -2102,7 +2103,7 @@ class _KinshipStarPainter extends CustomPainter {
             ..color = (isSeniorCadre && !isRoot
                     ? const Color(0xFFD97706)
                     : palette.stroke)
-                .withOpacity(alpha)
+                .withValues(alpha: alpha)
             ..style = PaintingStyle.stroke
             ..strokeWidth = isRoot
                 ? 3.2
@@ -2113,13 +2114,13 @@ class _KinshipStarPainter extends CustomPainter {
         canvas.drawCircle(
           pos,
           innerRadius,
-          Paint()..color = palette.fill.withOpacity(alpha),
+          Paint()..color = palette.fill.withValues(alpha: alpha),
         );
         canvas.drawCircle(
           pos,
           innerRadius,
           Paint()
-            ..color = palette.stroke.withOpacity(0.85 * alpha)
+            ..color = palette.stroke.withValues(alpha: 0.85 * alpha)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.4,
         );
@@ -2130,7 +2131,7 @@ class _KinshipStarPainter extends CustomPainter {
           outerRadius + 3.5,
           Paint()
             ..color = (isSeniorCadre ? const Color(0xFFF59E0B) : palette.halo)
-                .withOpacity(0.28 * alpha),
+                .withValues(alpha: 0.28 * alpha),
         );
         canvas.drawCircle(
           pos,
@@ -2139,14 +2140,14 @@ class _KinshipStarPainter extends CustomPainter {
             ..color = (isSeniorCadre
                     ? const Color(0xFFFFF8E1)
                     : palette.fill)
-                .withOpacity(alpha),
+                .withValues(alpha: alpha),
         );
         canvas.drawCircle(
           pos,
           innerRadius,
           Paint()
             ..color = (isSeniorCadre ? const Color(0xFFD97706) : palette.stroke)
-                .withOpacity(0.95 * alpha)
+                .withValues(alpha: 0.95 * alpha)
             ..style = PaintingStyle.stroke
             ..strokeWidth = isSeniorCadre || isSelected ? 2.4 : 1.6,
         );
@@ -2161,18 +2162,18 @@ class _KinshipStarPainter extends CustomPainter {
         canvas.drawCircle(
           badgeCenter,
           10.5,
-          Paint()..color = Colors.white.withOpacity(alpha),
+          Paint()..color = Colors.white.withValues(alpha: alpha),
         );
         canvas.drawCircle(
           badgeCenter,
           9.2,
-          Paint()..color = const Color(0xFFF59E0B).withOpacity(alpha),
+          Paint()..color = const Color(0xFFF59E0B).withValues(alpha: alpha),
         );
         _drawFivePointStar(
           canvas,
           badgeCenter,
           5.6,
-          Paint()..color = Colors.white.withOpacity(alpha),
+          Paint()..color = Colors.white.withValues(alpha: alpha),
         );
       }
 
@@ -2193,7 +2194,7 @@ class _KinshipStarPainter extends CustomPainter {
               style: TextStyle(
                 fontSize: isRoot ? 13 : (node.hasProfile ? 12 : 11.5),
                 fontWeight: FontWeight.w700,
-                color: NebulaColors.textPrimary.withOpacity(alpha),
+                color: NebulaColors.textPrimary.withValues(alpha: alpha),
                 height: 1.22,
               ),
             ),
@@ -2208,7 +2209,7 @@ class _KinshipStarPainter extends CustomPainter {
                           : isSeniorCadre
                           ? const Color(0xFFB45309)
                           : NebulaColors.textSecondary)
-                      .withOpacity(alpha),
+                      .withValues(alpha: alpha),
                   height: 1.25,
                 ),
               ),
@@ -2341,7 +2342,7 @@ class _LegendGlyphPainter extends CustomPainter {
         canvas.drawCircle(
           Offset(cx, cy),
           4.8,
-          Paint()..color = color.withOpacity(0.14),
+          Paint()..color = color.withValues(alpha: 0.14),
         );
         canvas.drawCircle(Offset(cx, cy), 4.8, stroke..strokeWidth = 1.4);
       case _LegendGlyph.solidLine:
@@ -2430,7 +2431,7 @@ class _MiniTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withOpacity(0.30)),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       child: Text(
         label,
@@ -2462,14 +2463,14 @@ class _CardActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = active
-        ? activeColor.withOpacity(0.12)
+        ? activeColor.withValues(alpha: 0.12)
         : primary
         ? NebulaColors.selectedTint
         : Colors.white;
     final border = active
-        ? activeColor.withOpacity(0.55)
+        ? activeColor.withValues(alpha: 0.55)
         : primary
-        ? NebulaColors.cobalt.withOpacity(0.40)
+        ? NebulaColors.cobalt.withValues(alpha: 0.40)
         : NebulaColors.subtleBorder;
     final textColor = active
         ? activeColor

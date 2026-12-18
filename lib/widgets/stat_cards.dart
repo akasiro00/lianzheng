@@ -246,7 +246,7 @@ class _DesktopStatCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: item.accent.withOpacity(0.12),
+              color: item.accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(item.icon, size: 18, color: item.accent),
@@ -279,7 +279,7 @@ class _DesktopStatCard extends StatelessWidget {
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
-                          color: item.accent.withOpacity(0.12),
+                          color: item.accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(

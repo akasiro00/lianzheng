@@ -279,7 +279,7 @@ class _TreeRow extends StatelessWidget {
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: NebulaColors.cobalt.withOpacity(0.25),
+                        color: NebulaColors.cobalt.withValues(alpha: 0.25),
                       ),
                     )
                   : null,

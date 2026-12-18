@@ -293,7 +293,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
         ]);
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -455,7 +455,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
           }
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       _recalculateProgressInTx(_loadRulesSync());
       _logEvent('import_org', '更新组织机构树（${index.nodeCount} 个节点）', 'success');
@@ -587,7 +587,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
         stmt.execute([pct, rules.version, number]);
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -1263,7 +1263,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
           stmt.execute([unit, department, orgCode, orgCode, nowUtcMs, num]);
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       _recalculateProgressForNumbersInTx(unique, rules);
       _logEvent('assign_org', '批量调整 ${unique.length} 名人员的组织归属', 'success');
@@ -1280,7 +1280,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
           stmt.execute([num]);
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       _logEvent('delete_archive', '批量删除 ${unique.length} 份档案', 'success');
     });
@@ -1401,8 +1401,8 @@ class SqliteArchiveRepository implements ArchiveRepository {
         if (!complete) break;
       }
     } finally {
-      outStmt.dispose();
-      inStmt.dispose();
+      outStmt.close();
+      inStmt.close();
     }
 
     final declaredLevels = <String, List<String>>{};
@@ -1599,7 +1599,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
             stmt.execute([for (final c in cols) row[c]]);
           }
         } finally {
-          stmt.dispose();
+          stmt.close();
         }
       }
 
@@ -1844,7 +1844,7 @@ class SqliteArchiveRepository implements ArchiveRepository {
       );
       return roster.length;
     } finally {
-      legacy.dispose();
+      legacy.close();
     }
   }
 
@@ -1869,6 +1869,6 @@ class SqliteArchiveRepository implements ArchiveRepository {
 
   @override
   Future<void> close() async {
-    _db.dispose();
+    _db.close();
   }
 }

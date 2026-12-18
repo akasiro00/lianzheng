@@ -46,7 +46,7 @@ class SectionStatusDot extends StatelessWidget {
         boxShadow: glow
             ? [
                 BoxShadow(
-                  color: color.withOpacity(0.42),
+                  color: color.withValues(alpha: 0.42),
                   blurRadius: 5,
                 ),
               ]

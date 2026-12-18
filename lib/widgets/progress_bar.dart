@@ -24,7 +24,7 @@ class ArchiveProgressBar extends StatelessWidget {
           color: NebulaColors.warningSoft,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: NebulaColors.warningAmber.withOpacity(0.35),
+            color: NebulaColors.warningAmber.withValues(alpha: 0.35),
           ),
         ),
         child: const Text(

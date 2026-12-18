@@ -34,7 +34,7 @@ class _ShieldLogoPainter extends CustomPainter {
       ..close();
 
     // 柔和外发光
-    canvas.drawShadow(shieldPath, NebulaColors.cobalt.withOpacity(0.35), 4, false);
+    canvas.drawShadow(shieldPath, NebulaColors.cobalt.withValues(alpha: 0.35), 4, false);
 
     // 钴蓝到极光青渐变主体
     final fillPaint = Paint()
@@ -53,7 +53,7 @@ class _ShieldLogoPainter extends CustomPainter {
       ..quadraticBezierTo(w * 0.71, h * 0.75, w * 0.50, h * 0.85)
       ..close();
     final glassHighlight = Paint()
-      ..color = Colors.white.withOpacity(0.20)
+      ..color = Colors.white.withValues(alpha: 0.20)
       ..style = PaintingStyle.fill;
     canvas.drawPath(innerPath, glassHighlight);
 
@@ -72,7 +72,7 @@ class _ShieldLogoPainter extends CustomPainter {
 
     // 极细冰蓝高光描边
     final borderPaint = Paint()
-      ..color = Colors.white.withOpacity(0.65)
+      ..color = Colors.white.withValues(alpha: 0.65)
       ..strokeWidth = 1.1
       ..style = PaintingStyle.stroke;
     canvas.drawPath(shieldPath, borderPaint);

@@ -100,7 +100,7 @@ class _OrgTreePickerDialogState extends State<OrgTreePickerDialog> {
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
-                        color: NebulaColors.cobalt.withOpacity(0.35),
+                        color: NebulaColors.cobalt.withValues(alpha: 0.35),
                       ),
                     )
                   : null,
@@ -426,7 +426,7 @@ class _AmbiguousOrgResolveDialogState extends State<AmbiguousOrgResolveDialog> {
               Expanded(
                 child: ListView.separated(
                   itemCount: widget.matches.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, idx) {
                     final item = widget.matches[idx];
                     final person = item.person;
@@ -504,7 +504,7 @@ class _AmbiguousOrgResolveDialogState extends State<AmbiguousOrgResolveDialog> {
                                       border: Border.all(
                                         color: current == code
                                             ? NebulaColors.cobalt
-                                                .withOpacity(0.45)
+                                                .withValues(alpha: 0.45)
                                             : NebulaColors.divider,
                                       ),
                                     ),
@@ -791,7 +791,7 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
               Expanded(
                 child: ListView.separated(
                   itemCount: widget.groups.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, idx) {
                     final group = widget.groups[idx];
                     final gk = _groupKey(idx, group);
@@ -885,11 +885,11 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
                               ),
                               decoration: BoxDecoration(
                                 color: NebulaColors.selectedTint
-                                    .withOpacity(0.65),
+                                    .withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(9),
                                 border: Border.all(
                                   color: NebulaColors.cobalt
-                                      .withOpacity(0.3),
+                                      .withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Row(
@@ -951,7 +951,7 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
                                       border: Border.all(
                                         color: groupCode == candCode
                                             ? NebulaColors.cobalt
-                                                .withOpacity(0.45)
+                                                .withValues(alpha: 0.45)
                                             : NebulaColors.divider,
                                       ),
                                     ),
