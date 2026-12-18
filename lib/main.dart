@@ -9,6 +9,8 @@ import 'state/draft_controller.dart';
 import 'theme/nebula_theme.dart';
 import 'views/workspace_shell.dart';
 import 'widgets/app_header.dart';
+import 'widgets/linux_dpi_scale_web.dart'
+    if (dart.library.io) 'widgets/linux_dpi_scale_native.dart';
 import 'widgets/shield_logo.dart';
 
 Future<void> main() async {
@@ -63,6 +65,7 @@ class _LianzhengAppState extends State<LianzhengApp> {
       title: '廉政档案管理工作台（$kEditionLabel）',
       debugShowCheckedModeBanner: false,
       theme: NebulaTheme.build(),
+      builder: wrapLinuxDpiScale,
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN')],
       localizationsDelegates: const [

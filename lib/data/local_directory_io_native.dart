@@ -1,11 +1,86 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart' as fs;
 
 import 'local_file_io.dart';
 import 'ohos_bridge.dart';
 
 const int _maxSingleArchiveFileBytes = 32 * 1024 * 1024;
+
+bool get isLinuxPlatform => Platform.isLinux;
+
+/// Linux 原生 GTK3 文件选择（使用官方 file_selector_linux，无需外部 zenity）。
+Future<List<LocalFileHandle>> pickLinuxFileHandlesImpl({
+  required List<String> allowedExtensions,
+  required bool allowMultiple,
+  String? dialogTitle,
+}) async {
+  final groups = allowedExtensions.isEmpty
+      ? const <fs.XTypeGroup>[]
+      : <fs.XTypeGroup>[
+          fs.XTypeGroup(
+            label: dialogTitle ?? '档案文件',
+            extensions: allowedExtensions,
+          ),
+        ];
+  if (allowMultiple) {
+    final files = await fs.openFiles(acceptedTypeGroups: groups);
+    return files
+        .map(
+          (xf) => LocalFileHandle.fromLoader(
+            name: xf.name,
+            path: xf.path,
+            loader: () => xf.readAsBytes(),
+          ),
+        )
+        .toList();
+  }
+  final xf = await fs.openFile(acceptedTypeGroups: groups);
+  if (xf == null) return const [];
+  return [
+    LocalFileHandle.fromLoader(
+      name: xf.name,
+      path: xf.path,
+      loader: () => xf.readAsBytes(),
+    ),
+  ];
+}
+
+/// Linux 原生 GTK3 文件保存并写入磁盘（无需外部 zenity）。
+Future<String?> saveLinuxFileImpl({
+  required String fileName,
+  required Uint8List bytes,
+  required List<String> allowedExtensions,
+  String? dialogTitle,
+}) async {
+  final groups = allowedExtensions.isEmpty
+      ? const <fs.XTypeGroup>[]
+      : <fs.XTypeGroup>[
+          fs.XTypeGroup(
+            label: dialogTitle ?? '保存文件',
+            extensions: allowedExtensions,
+          ),
+        ];
+  final loc = await fs.getSaveLocation(
+    suggestedName: fileName,
+    acceptedTypeGroups: groups,
+  );
+  if (loc == null || loc.path.trim().isEmpty) return null;
+  var savePath = loc.path;
+  if (allowedExtensions.isNotEmpty) {
+    final lower = savePath.toLowerCase();
+    final hasExt = allowedExtensions.any(
+      (ext) => lower.endsWith('.${ext.toLowerCase()}'),
+    );
+    if (!hasExt) {
+      savePath = '$savePath.${allowedExtensions.first}';
+    }
+  }
+  await File(savePath).writeAsBytes(bytes, flush: true);
+  return savePath;
+}
 
 /// 弹出原生文件夹选择器并返回选中的目录路径（用户取消返回 `null`）。
 Future<String?> pickLocalDirectoryPathImpl({String? dialogTitle}) async {
@@ -13,6 +88,11 @@ Future<String?> pickLocalDirectoryPathImpl({String? dialogTitle}) async {
     throw UnsupportedError(
       '鸿蒙平板受系统文件沙箱限制，暂不支持直接遍历外部文件夹；请使用「智能导入」多选文件，或将文件夹打包为 .zip 后导入。',
     );
+  }
+  if (Platform.isLinux) {
+    final dirPath = await fs.getDirectoryPath();
+    if (dirPath == null || dirPath.trim().isEmpty) return null;
+    return dirPath;
   }
   final dirPath = await FilePicker.platform.getDirectoryPath(dialogTitle: dialogTitle);
   if (dirPath == null || dirPath.trim().isEmpty) return null;

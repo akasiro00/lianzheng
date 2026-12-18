@@ -3,7 +3,7 @@ name: Build Kylin Linux ARM64
 on:
   push:
     branches:
-      - main
+      - kylin-arm64
     tags:
       - 'v*'
   workflow_dispatch:
@@ -64,6 +64,7 @@ jobs:
 
       - name: 安装 Dart 依赖并代码检查
         run: |
+          rm -f pubspec.lock
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -86,6 +87,15 @@ jobs:
               BUNDLE_DIR="build/linux/x64/release/bundle"
             fi
 
+            # 内置同容器 (glibc 2.31) 的 libsqlite3.so.0，兼容未安装 libsqlite3-dev 的离线环境
+            if [ -e "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" ]; then
+              cp -L "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so.0"
+              cp -L "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so"
+            elif [ -e "/lib/aarch64-linux-gnu/libsqlite3.so.0" ]; then
+              cp -L "/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so.0"
+              cp -L "/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so"
+            fi
+
             PKG_NAME="lianzheng_archive-kylin-arm64-${ed}"
             PKG_DIR="dist/${PKG_NAME}"
             rm -rf "$PKG_DIR"
@@ -96,6 +106,8 @@ jobs:
           set -e
           DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
           cd "$DIR"
+          export GDK_GL=gles
+          export GDK_BACKEND=wayland,x11
           chmod +x ./lianzheng_archive
           exec ./lianzheng_archive "$@"
           EOF
@@ -103,7 +115,7 @@ jobs:
 
             tar -czf "dist/${PKG_NAME}.tar.gz" -C dist "${PKG_NAME}"
 
-            # 构建标准 arm64 .deb 安装包（适配银河麒麟软件安装器）
+            # 构建标准 arm64 .deb 安装包（适配银河麒麟软件安装器与华为 L420x Mali/GLES 显卡）
             DEB_STAGE="dist/deb-${ed}"
             rm -rf "$DEB_STAGE"
             mkdir -p "${DEB_STAGE}/DEBIAN"
@@ -113,20 +125,32 @@ jobs:
             mkdir -p "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps"
 
             cp -r "${BUNDLE_DIR}/." "${DEB_STAGE}/opt/lianzheng-archive/"
-            chmod +x "${DEB_STAGE}/opt/lianzheng-archive/lianzheng_archive"
-            ln -s /opt/lianzheng-archive/lianzheng_archive "${DEB_STAGE}/usr/local/bin/lianzheng_archive"
+            cat > "${DEB_STAGE}/opt/lianzheng-archive/launch.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -e
+          export GDK_GL=gles
+          export GDK_BACKEND=wayland,x11
+          # 可按需微调界面缩放倍率，默认在 1x 高分屏下自动 1.45 倍
+          # export LIANZHENG_UI_SCALE=1.45
+          cd /opt/lianzheng-archive
+          exec /opt/lianzheng-archive/lianzheng_archive "$@"
+          EOF
+            chmod +x "${DEB_STAGE}/opt/lianzheng-archive/lianzheng_archive" "${DEB_STAGE}/opt/lianzheng-archive/launch.sh"
+            ln -s /opt/lianzheng-archive/launch.sh "${DEB_STAGE}/usr/local/bin/lianzheng_archive"
             cp "ohos/entry/src/main/resources/base/media/icon.png" "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps/lianzheng-archive.png"
 
             EDITION_TITLE="管理版"
+            OTHER_ED="user"
             if [ "$ed" = "user" ]; then
               EDITION_TITLE="用户版"
+              OTHER_ED="admin"
             fi
 
             cat > "${DEB_STAGE}/usr/share/applications/lianzheng-archive.desktop" << EOF
           [Desktop Entry]
           Name=廉政档案管理工作台(${EDITION_TITLE})
           Comment=廉政档案跨平台单机离线管理工作台
-          Exec=/opt/lianzheng-archive/lianzheng_archive
+          Exec=/opt/lianzheng-archive/launch.sh
           Icon=lianzheng-archive
           Terminal=false
           Type=Application
@@ -139,7 +163,9 @@ jobs:
           Section: utils
           Priority: optional
           Architecture: arm64
-          Recommends: libgtk-3-0, libsqlite3-0, libstdc++6, zenity
+          Conflicts: lianzheng-archive-${OTHER_ED}
+          Replaces: lianzheng-archive-${OTHER_ED}
+          Recommends: libgtk-3-0, libsqlite3-0, libstdc++6
           Maintainer: lianzheng
           Description: 廉政档案跨平台单机离线管理工作台 (${EDITION_TITLE})
           EOF

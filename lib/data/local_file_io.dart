@@ -24,22 +24,34 @@ class LocalFileHandle {
     : name = file.name,
       path = file.path,
       _memoryBytes = null,
-      _platformFile = file;
+      _platformFile = file,
+      _loader = null;
 
   LocalFileHandle.fromMemory({
     required this.name,
     required Uint8List bytes,
     this.path,
   }) : _memoryBytes = bytes,
-       _platformFile = null;
+       _platformFile = null,
+       _loader = null;
+
+  LocalFileHandle.fromLoader({
+    required this.name,
+    this.path,
+    required Future<Uint8List> Function() loader,
+  }) : _memoryBytes = null,
+       _platformFile = null,
+       _loader = loader;
 
   final String name;
   final String? path;
   final Uint8List? _memoryBytes;
   final PlatformFile? _platformFile;
+  final Future<Uint8List> Function()? _loader;
 
   Future<Uint8List> readAsBytes() async {
     if (_memoryBytes != null) return _memoryBytes;
+    if (_loader != null) return _loader();
     return _platformFile!.xFile.readAsBytes();
   }
 }
@@ -63,6 +75,13 @@ Future<List<LocalFileHandle>> pickLocalFileHandles({
           ),
         )
         .toList();
+  }
+  if (isLinuxPlatform) {
+    return pickLinuxFileHandlesImpl(
+      allowedExtensions: allowedExtensions,
+      allowMultiple: true,
+      dialogTitle: dialogTitle,
+    );
   }
   final result = await FilePicker.platform.pickFiles(
     dialogTitle: dialogTitle,
@@ -91,6 +110,14 @@ Future<LocalFileHandle?> pickSingleLocalFileHandle({
       bytes: f.bytes,
       path: f.path,
     );
+  }
+  if (isLinuxPlatform) {
+    final list = await pickLinuxFileHandlesImpl(
+      allowedExtensions: allowedExtensions,
+      allowMultiple: false,
+      dialogTitle: dialogTitle,
+    );
+    return list.isEmpty ? null : list.first;
   }
   final result = await FilePicker.platform.pickFiles(
     dialogTitle: dialogTitle,
@@ -156,6 +183,14 @@ Future<String?> saveLocalFile({
       fileName: fileName,
       bytes: bytes,
       allowedExtensions: allowedExtensions,
+    );
+  }
+  if (isLinuxPlatform) {
+    return saveLinuxFileImpl(
+      fileName: fileName,
+      bytes: bytes,
+      allowedExtensions: allowedExtensions,
+      dialogTitle: dialogTitle,
     );
   }
   final savedPath = await FilePicker.platform.saveFile(

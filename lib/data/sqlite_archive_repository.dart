@@ -4,7 +4,10 @@
 
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
 
+import 'package:sqlite3/open.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../codec/excel_codec.dart';
@@ -25,14 +28,44 @@ class SqliteArchiveRepository implements ArchiveRepository {
     _ensureProgressConsistency();
   }
 
+  static bool _loaderConfigured = false;
+
+  static void _ensureLinuxSqliteLoader() {
+    if (_loaderConfigured) return;
+    _loaderConfigured = true;
+    if (!Platform.isLinux) return;
+    open.overrideFor(OperatingSystem.linux, () {
+      final exeDir = File(Platform.resolvedExecutable).parent.path;
+      final candidates = <String>[
+        '$exeDir/lib/libsqlite3.so.0',
+        '$exeDir/lib/libsqlite3.so',
+        'libsqlite3.so.0',
+        '/usr/lib/aarch64-linux-gnu/libsqlite3.so.0',
+        '/lib/aarch64-linux-gnu/libsqlite3.so.0',
+        '/usr/lib/x86_64-linux-gnu/libsqlite3.so.0',
+        'libsqlite3.so',
+      ];
+      for (final candidate in candidates) {
+        try {
+          return DynamicLibrary.open(candidate);
+        } catch (_) {
+          continue;
+        }
+      }
+      return DynamicLibrary.open('libsqlite3.so.0');
+    });
+  }
+
   /// 打开本地磁盘数据库文件。
   factory SqliteArchiveRepository.openFile(String path) {
+    _ensureLinuxSqliteLoader();
     final db = sqlite3.open(path);
     return SqliteArchiveRepository._(db, path);
   }
 
   /// 打开内存数据库（用于单元测试与性能基准）。
   factory SqliteArchiveRepository.inMemory() {
+    _ensureLinuxSqliteLoader();
     final db = sqlite3.openInMemory();
     return SqliteArchiveRepository._(db, ':memory:');
   }
