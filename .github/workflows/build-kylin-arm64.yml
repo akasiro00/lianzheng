@@ -140,7 +140,7 @@ jobs:
           Section: utils
           Priority: optional
           Architecture: arm64
-          Depends: libgtk-3-0, libsqlite3-0, libstdc++6, zenity
+          Recommends: libgtk-3-0, libsqlite3-0, libstdc++6, zenity
           Maintainer: lianzheng
           Description: 廉政档案跨平台单机离线管理工作台 (${EDITION_TITLE})
           EOF
