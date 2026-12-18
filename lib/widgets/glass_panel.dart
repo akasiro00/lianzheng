@@ -33,12 +33,12 @@ class NebulaGlassPanel extends StatelessWidget {
             color: color,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: NebulaColors.iceBorder.withValues(alpha: 0.72),
+              color: NebulaColors.iceBorder.withOpacity(0.72),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1E3A8A).withValues(alpha: 0.06),
+                color: const Color(0xFF1E3A8A).withOpacity(0.06),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -80,14 +80,14 @@ class NebulaCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: selected
-              ? NebulaColors.cobalt.withValues(alpha: 0.65)
+              ? NebulaColors.cobalt.withOpacity(0.65)
               : NebulaColors.subtleBorder,
           width: selected ? 1.4 : 1,
         ),
         boxShadow: [
           BoxShadow(
             color: (selected ? NebulaColors.cobalt : const Color(0xFF1E3A8A))
-                .withValues(alpha: selected ? 0.10 : 0.045),
+                .withOpacity(selected ? 0.10 : 0.045),
             blurRadius: selected ? 16 : 12,
             offset: const Offset(0, 4),
           ),
@@ -135,7 +135,7 @@ class NebulaGradientButton extends StatelessWidget {
           boxShadow: enabled
               ? [
                   BoxShadow(
-                    color: NebulaColors.cobalt.withValues(alpha: 0.28),
+                    color: NebulaColors.cobalt.withOpacity(0.28),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

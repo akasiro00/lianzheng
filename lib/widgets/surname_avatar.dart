@@ -32,7 +32,7 @@ class SurnameAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: fg.withValues(alpha: 0.18)),
+        border: Border.all(color: fg.withOpacity(0.18)),
       ),
       alignment: Alignment.center,
       child: Text(

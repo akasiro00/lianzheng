@@ -152,7 +152,7 @@ class _ImportModeOptionCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: recommended
-                  ? NebulaColors.cobalt.withValues(alpha: 0.45)
+                  ? NebulaColors.cobalt.withOpacity(0.45)
                   : NebulaColors.subtleBorder,
             ),
           ),
@@ -603,7 +603,7 @@ class _OrgManageDialogState extends State<OrgManageDialog> {
                       color: NebulaColors.selectedTint,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: NebulaColors.cobalt.withValues(alpha: 0.25),
+                        color: NebulaColors.cobalt.withOpacity(0.25),
                       ),
                     ),
                     child: Text(
@@ -791,7 +791,7 @@ class _OrgManageDialogState extends State<OrgManageDialog> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                initialValue: _rootType,
+                value: _rootType,
                 decoration: const InputDecoration(labelText: '节点类型'),
                 items: const [
                   DropdownMenuItem(value: 'group', child: Text('分组 / 区域')),
@@ -1112,7 +1112,7 @@ class _OrgManageDialogState extends State<OrgManageDialog> {
                   flex: 2,
                   child: DropdownButtonFormField<String>(
                     key: ValueKey('edit-type-${selected.code}-$_editType'),
-                    initialValue: _editType,
+                    value: _editType,
                     isDense: true,
                     decoration: const InputDecoration(labelText: '类型'),
                     items: const [
@@ -1162,7 +1162,7 @@ class _OrgManageDialogState extends State<OrgManageDialog> {
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<String>(
-                    initialValue: _addType,
+                    value: _addType,
                     isDense: true,
                     decoration: const InputDecoration(labelText: '类型'),
                     items: const [

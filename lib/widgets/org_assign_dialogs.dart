@@ -100,7 +100,7 @@ class _OrgTreePickerDialogState extends State<OrgTreePickerDialog> {
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
-                        color: NebulaColors.cobalt.withValues(alpha: 0.35),
+                        color: NebulaColors.cobalt.withOpacity(0.35),
                       ),
                     )
                   : null,
@@ -504,7 +504,7 @@ class _AmbiguousOrgResolveDialogState extends State<AmbiguousOrgResolveDialog> {
                                       border: Border.all(
                                         color: current == code
                                             ? NebulaColors.cobalt
-                                                .withValues(alpha: 0.45)
+                                                .withOpacity(0.45)
                                             : NebulaColors.divider,
                                       ),
                                     ),
@@ -885,11 +885,11 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
                               ),
                               decoration: BoxDecoration(
                                 color: NebulaColors.selectedTint
-                                    .withValues(alpha: 0.65),
+                                    .withOpacity(0.65),
                                 borderRadius: BorderRadius.circular(9),
                                 border: Border.all(
                                   color: NebulaColors.cobalt
-                                      .withValues(alpha: 0.3),
+                                      .withOpacity(0.3),
                                 ),
                               ),
                               child: Row(
@@ -951,7 +951,7 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
                                       border: Border.all(
                                         color: groupCode == candCode
                                             ? NebulaColors.cobalt
-                                                .withValues(alpha: 0.45)
+                                                .withOpacity(0.45)
                                             : NebulaColors.divider,
                                       ),
                                     ),

@@ -1261,7 +1261,7 @@ class _UnitArchiveViewState extends State<UnitArchiveView> {
         SizedBox(
           width: 158,
           child: DropdownButtonFormField<String>(
-            initialValue: units.contains(ctrl.unitFilter) ? ctrl.unitFilter : '',
+            value: units.contains(ctrl.unitFilter) ? ctrl.unitFilter : '',
             isExpanded: true,
             decoration: const InputDecoration(isDense: true),
             items: [
@@ -1403,14 +1403,14 @@ class _UnitArchiveViewState extends State<UnitArchiveView> {
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 decoration: BoxDecoration(
                                   color: selected
-                                      ? NebulaColors.selectedTint.withValues(alpha: 0.65)
+                                      ? NebulaColors.selectedTint.withOpacity(0.65)
                                       : (index.isOdd
                                             ? const Color(0xFFFAFBFD)
                                             : Colors.white),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border(
                                     bottom: BorderSide(
-                                      color: NebulaColors.divider.withValues(alpha: 0.7),
+                                      color: NebulaColors.divider.withOpacity(0.7),
                                     ),
                                   ),
                                 ),
@@ -1760,7 +1760,7 @@ class _UnitArchiveViewState extends State<UnitArchiveView> {
         SizedBox(
           width: 116,
           child: DropdownButtonFormField<String>(
-            initialValue: units.contains(ctrl.unitFilter) ? ctrl.unitFilter : '',
+            value: units.contains(ctrl.unitFilter) ? ctrl.unitFilter : '',
             isExpanded: true,
             decoration: const InputDecoration(isDense: true),
             items: [
@@ -2302,7 +2302,7 @@ class _MiniActionButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(7),
         side: BorderSide(
           color: accent
-              ? NebulaColors.cobalt.withValues(alpha: 0.35)
+              ? NebulaColors.cobalt.withOpacity(0.35)
               : NebulaColors.subtleBorder,
         ),
       ),

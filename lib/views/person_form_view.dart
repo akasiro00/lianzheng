@@ -61,7 +61,7 @@ class PersonFormView extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: optionsForField(entry.key, entry.value) != null
                         ? DropdownButtonFormField<String>(
-                            initialValue:
+                            value:
                                 optionsForField(entry.key, entry.value)!
                                         .contains(ctrls[entry.key]!.text)
                                     ? ctrls[entry.key]!.text
@@ -691,7 +691,7 @@ class PersonFormView extends StatelessWidget {
             child: options != null
                 ? DropdownButtonFormField<String>(
                     key: ValueKey('drop-$fieldKey-$value'),
-                    initialValue: options.contains(value) ? value : null,
+                    value: options.contains(value) ? value : null,
                     isExpanded: true,
                     hint: Text('请选择$label'),
                     items: [

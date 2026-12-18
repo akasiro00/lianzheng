@@ -85,7 +85,7 @@ class AppHeader extends StatelessWidget {
                           color: (kIsAdminEdition
                                   ? NebulaColors.cobalt
                                   : NebulaColors.successTeal)
-                              .withValues(alpha: 0.28),
+                              .withOpacity(0.28),
                         ),
                       ),
                       child: Text(
@@ -144,11 +144,11 @@ class AppHeader extends StatelessWidget {
             Tooltip(
               message: '全局设置（统计年度、必填项与系统维护）',
               child: Material(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: Colors.white.withOpacity(0.9),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),
                   side: BorderSide(
-                    color: NebulaColors.iceBorder.withValues(alpha: 0.75),
+                    color: NebulaColors.iceBorder.withOpacity(0.75),
                   ),
                 ),
                 child: InkWell(
@@ -253,7 +253,7 @@ class _CapsuleItem extends StatelessWidget {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: NebulaColors.cobalt.withValues(alpha: 0.30),
+                    color: NebulaColors.cobalt.withOpacity(0.30),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -287,9 +287,9 @@ class _StatusPill extends StatelessWidget {
         vertical: compact ? 5 : 6,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: Colors.white.withOpacity(0.85),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: NebulaColors.iceBorder.withValues(alpha: 0.7)),
+        border: Border.all(color: NebulaColors.iceBorder.withOpacity(0.7)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -302,7 +302,7 @@ class _StatusPill extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: NebulaColors.auroraCyan.withValues(alpha: 0.55),
+                  color: NebulaColors.auroraCyan.withOpacity(0.55),
                   blurRadius: 6,
                   spreadRadius: 1,
                 ),
