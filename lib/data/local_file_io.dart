@@ -40,7 +40,7 @@ class LocalFileHandle {
 
   Future<Uint8List> readAsBytes() async {
     if (_memoryBytes != null) return _memoryBytes;
-    return _platformFile!.readAsBytes();
+    return _platformFile!.xFile.readAsBytes();
   }
 }
 
@@ -64,11 +64,13 @@ Future<List<LocalFileHandle>> pickLocalFileHandles({
         )
         .toList();
   }
-  final files = await FilePicker.pickFiles(
+  final result = await FilePicker.platform.pickFiles(
     dialogTitle: dialogTitle,
     type: FileType.custom,
     allowedExtensions: allowedExtensions,
+    allowMultiple: true,
   );
+  final files = result?.files ?? const <PlatformFile>[];
   return files.map(LocalFileHandle.fromPlatformFile).toList();
 }
 
@@ -90,11 +92,13 @@ Future<LocalFileHandle?> pickSingleLocalFileHandle({
       path: f.path,
     );
   }
-  final file = await FilePicker.pickFile(
+  final result = await FilePicker.platform.pickFiles(
     dialogTitle: dialogTitle,
     type: FileType.custom,
     allowedExtensions: allowedExtensions,
+    allowMultiple: false,
   );
+  final file = (result == null || result.files.isEmpty) ? null : result.files.first;
   if (file == null) return null;
   return LocalFileHandle.fromPlatformFile(file);
 }
@@ -154,15 +158,15 @@ Future<String?> saveLocalFile({
       allowedExtensions: allowedExtensions,
     );
   }
-  final uri = await FilePicker.saveFile(
+  final savedPath = await FilePicker.platform.saveFile(
     dialogTitle: dialogTitle,
     fileName: fileName,
     type: FileType.custom,
     allowedExtensions: allowedExtensions,
     bytes: bytes,
   );
-  if (uri == null) return null;
-  return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+  if (savedPath == null || savedPath.trim().isEmpty) return null;
+  return savedPath;
 }
 
 /// 选择本地目录路径（返回 `null` 表示取消选择）。

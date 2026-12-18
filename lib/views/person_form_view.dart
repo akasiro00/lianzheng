@@ -329,7 +329,7 @@ class PersonFormView extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: kArchiveSections.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  separatorBuilder: (_, __) => const SizedBox(width: 6),
                   itemBuilder: (_, idx) {
                     final sec = kArchiveSections[idx];
                     final selected = idx == controller.activeSectionIndex;
@@ -574,7 +574,7 @@ class PersonFormView extends StatelessWidget {
 
     return ListView.separated(
       itemCount: kPersonInfoGroups.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
+      separatorBuilder: (_, __) => const SizedBox(height: 14),
       itemBuilder: (context, idx) {
         final group = kPersonInfoGroups[idx];
         return NebulaCard(
@@ -823,7 +823,7 @@ class PersonFormView extends StatelessWidget {
                   )
                 : ListView.separated(
                     itemCount: rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (_, idx) {
                       final row = rows[idx];
                       return Container(

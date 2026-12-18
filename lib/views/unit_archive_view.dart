@@ -2139,7 +2139,7 @@ class _UnitArchiveViewState extends State<UnitArchiveView> {
         else
           SliverList.separated(
             itemCount: paged.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (_, index) {
               final person = paged[index];
               final rowNo = startIndex + index + 1;

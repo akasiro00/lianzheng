@@ -249,7 +249,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: kArchiveSections.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 6),
+                    separatorBuilder: (_, __) => const SizedBox(width: 6),
                     itemBuilder: (_, idx) {
                       final sec = kArchiveSections[idx];
                       final selected = idx == _activeIndex;
@@ -787,7 +787,7 @@ class _ArchiveDetailDialogState extends State<ArchiveDetailDialog> {
                       ),
                       child: ListView.separated(
                         itemCount: rows.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, __) => const Divider(height: 1),
                         itemBuilder: (_, idx) {
                           final row = rows[idx];
                           return Material(

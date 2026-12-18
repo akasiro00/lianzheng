@@ -64,7 +64,7 @@ class ImportReportDialog extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   child: ListView.separated(
                     itemCount: outcomes.length,
-                    separatorBuilder: (_, _) => const Divider(height: 10),
+                    separatorBuilder: (_, __) => const Divider(height: 10),
                     itemBuilder: (_, idx) {
                       final item = outcomes[idx];
                       return Row(
@@ -172,7 +172,7 @@ class EventLogDialog extends StatelessWidget {
                         padding: const EdgeInsets.all(10),
                         child: ListView.separated(
                           itemCount: logs.length,
-                          separatorBuilder: (_, _) => const Divider(height: 12),
+                          separatorBuilder: (_, __) => const Divider(height: 12),
                           itemBuilder: (_, idx) {
                             final e = logs[idx];
                             return Row(

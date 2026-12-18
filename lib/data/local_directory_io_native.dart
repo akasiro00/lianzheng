@@ -14,7 +14,7 @@ Future<String?> pickLocalDirectoryPathImpl({String? dialogTitle}) async {
       '鸿蒙平板受系统文件沙箱限制，暂不支持直接遍历外部文件夹；请使用「智能导入」多选文件，或将文件夹打包为 .zip 后导入。',
     );
   }
-  final dirPath = await FilePicker.getDirectoryPath(dialogTitle: dialogTitle);
+  final dirPath = await FilePicker.platform.getDirectoryPath(dialogTitle: dialogTitle);
   if (dirPath == null || dirPath.trim().isEmpty) return null;
   return dirPath;
 }

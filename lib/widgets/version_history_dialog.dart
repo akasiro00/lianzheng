@@ -120,7 +120,7 @@ class _VersionHistoryDialogState extends State<VersionHistoryDialog> {
                       )
                     : ListView.separated(
                         itemCount: _versions.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final v = _versions[index];
                           final isCurrent = v.id == widget.person.currentVersionId;

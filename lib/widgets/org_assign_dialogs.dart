@@ -426,7 +426,7 @@ class _AmbiguousOrgResolveDialogState extends State<AmbiguousOrgResolveDialog> {
               Expanded(
                 child: ListView.separated(
                   itemCount: widget.matches.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, idx) {
                     final item = widget.matches[idx];
                     final person = item.person;
@@ -791,7 +791,7 @@ class _GroupedOrgResolveDialogState extends State<GroupedOrgResolveDialog> {
               Expanded(
                 child: ListView.separated(
                   itemCount: widget.groups.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, idx) {
                     final group = widget.groups[idx];
                     final gk = _groupKey(idx, group);
