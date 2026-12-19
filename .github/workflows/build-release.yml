@@ -1,0 +1,283 @@
+name: Release Build (Windows & Kylin ARM64)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: '打包平台 (both / kylin / windows)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - kylin
+          - windows
+      edition:
+        description: '构建版本 (both / admin / user)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - admin
+          - user
+
+jobs:
+  build-windows-x64:
+    name: Windows x64 桌面版打包
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'windows'
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter SDK (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 安装依赖并静态检查
+        run: |
+          flutter config --no-analytics --enable-windows-desktop
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: 构建 Windows 管理版与用户版
+        shell: pwsh
+        run: |
+          $inputEd = "${{ inputs.edition }}"
+          if ([string]::IsNullOrWhiteSpace($inputEd) -or $inputEd -eq "both") {
+            $editions = @("admin", "user")
+          } else {
+            $editions = @($inputEd)
+          }
+
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          foreach ($ed in $editions) {
+            Write-Host "=== Building Windows edition: $ed ==="
+            flutter build windows --release --dart-define=EDITION=$ed
+            if ($LASTEXITCODE -ne 0) { throw "Windows build failed for $ed" }
+
+            $pkgName = "lianzheng_archive-windows-x64-$ed"
+            $stageDir = Join-Path "dist" $pkgName
+            if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
+            Copy-Item -Path "build\windows\x64\runner\Release" -Destination $stageDir -Recurse
+            Compress-Archive -Path "$stageDir\*" -DestinationPath "dist\$pkgName.zip" -Force
+            Remove-Item -Recurse -Force $stageDir
+          }
+          Get-ChildItem "dist\*.zip" | Select-Object Name, Length
+
+      - name: 上传 Windows 构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: lianzheng-windows-x64
+          path: dist/*.zip
+          retention-days: 30
+
+  build-kylin-arm64:
+    name: 银河麒麟 ARM64 (.deb) 打包
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'kylin'
+    runs-on: ubuntu-24.04-arm
+    # 使用 Ubuntu 20.04 容器编译（原生 glibc 2.31），100% 兼容银河麒麟 V10 桌面系统
+    container:
+      image: ubuntu:20.04
+
+    steps:
+      - name: 安装系统编译依赖
+        run: |
+          apt-get update -y
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git unzip xz-utils zip python3 \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libglu1-mesa libsqlite3-dev
+          git config --global --add safe.directory '*'
+
+      - name: 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 自动转换源码以适配麒麟 glibc 2.31 / Flutter 3.24.5
+        run: |
+          python3 .github/scripts/adapt_kylin_flutter324.py
+
+      - name: 缓存 Flutter SDK 3.24.5 (ARM64)
+        uses: actions/cache@v4
+        with:
+          path: /opt/flutter
+          key: flutter-3.24.5-arm64-v1
+
+      - name: 安装 Flutter SDK (3.24.5)
+        run: |
+          if [ ! -d "/opt/flutter/bin" ]; then
+            git clone --depth 1 --branch 3.24.5 https://github.com/flutter/flutter.git /opt/flutter
+          fi
+          echo "/opt/flutter/bin" >> "$GITHUB_PATH"
+          /opt/flutter/bin/flutter config --no-analytics --enable-linux-desktop
+          /opt/flutter/bin/flutter precache --linux
+
+      - name: 缓存 Pub 依赖
+        uses: actions/cache@v4
+        with:
+          path: /root/.pub-cache
+          key: pub-324-${{ hashFiles('.github/kylin_overrides/pubspec.yaml') }}
+          restore-keys: |
+            pub-324-
+
+      - name: 安装 Dart 依赖并代码检查
+        run: |
+          rm -f pubspec.lock
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: 构建银河麒麟管理版与用户版 (.deb & .tar.gz)
+        run: |
+          INPUT_EDITION="${{ inputs.edition || 'both' }}"
+          if [ -z "$INPUT_EDITION" ] || [ "$INPUT_EDITION" = "both" ]; then
+            EDITIONS="admin user"
+          else
+            EDITIONS="$INPUT_EDITION"
+          fi
+
+          DEB_VER=$(grep -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/' || true)
+          if [ -z "$DEB_VER" ]; then
+            DEB_VER="2.0.0"
+          fi
+
+          mkdir -p dist
+          for ed in $EDITIONS; do
+            echo "=== Building Kylin ARM64 edition: $ed ==="
+            flutter build linux --release --dart-define=EDITION="$ed"
+
+            BUNDLE_DIR="build/linux/arm64/release/bundle"
+            if [ ! -d "$BUNDLE_DIR" ]; then
+              BUNDLE_DIR="build/linux/x64/release/bundle"
+            fi
+
+            # 内置同容器 (glibc 2.31) 的 libsqlite3.so.0，兼容未安装 libsqlite3-dev 的离线环境
+            if [ -e "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" ]; then
+              cp -L "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so.0"
+              cp -L "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so"
+            elif [ -e "/lib/aarch64-linux-gnu/libsqlite3.so.0" ]; then
+              cp -L "/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so.0"
+              cp -L "/lib/aarch64-linux-gnu/libsqlite3.so.0" "${BUNDLE_DIR}/lib/libsqlite3.so"
+            fi
+
+            PKG_NAME="lianzheng_archive-kylin-arm64-${ed}"
+            PKG_DIR="dist/${PKG_NAME}"
+            rm -rf "$PKG_DIR"
+            cp -r "$BUNDLE_DIR" "$PKG_DIR"
+
+            cat > "${PKG_DIR}/启动工作台.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -e
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          cd "$DIR"
+          export GDK_GL=gles
+          export GDK_BACKEND=wayland,x11
+          # 可按需微调界面缩放倍率，默认在 1x 高分屏下自动 1.45 倍
+          # export LIANZHENG_UI_SCALE=1.45
+          chmod +x ./lianzheng_archive
+          exec ./lianzheng_archive "$@"
+          EOF
+            chmod +x "${PKG_DIR}/启动工作台.sh" "${PKG_DIR}/lianzheng_archive"
+
+            tar -czf "dist/${PKG_NAME}.tar.gz" -C dist "${PKG_NAME}"
+
+            # 构建标准 arm64 .deb 安装包（适配银河麒麟软件安装器与华为 L420x GLES 显卡）
+            DEB_STAGE="dist/deb-${ed}"
+            rm -rf "$DEB_STAGE"
+            mkdir -p "${DEB_STAGE}/DEBIAN"
+            mkdir -p "${DEB_STAGE}/opt/lianzheng-archive"
+            mkdir -p "${DEB_STAGE}/usr/local/bin"
+            mkdir -p "${DEB_STAGE}/usr/share/applications"
+            mkdir -p "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps"
+
+            cp -r "${BUNDLE_DIR}/." "${DEB_STAGE}/opt/lianzheng-archive/"
+            cat > "${DEB_STAGE}/opt/lianzheng-archive/launch.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -e
+          export GDK_GL=gles
+          export GDK_BACKEND=wayland,x11
+          # 可按需微调界面缩放倍率，默认在 1x 高分屏下自动 1.45 倍
+          # export LIANZHENG_UI_SCALE=1.45
+          cd /opt/lianzheng-archive
+          exec /opt/lianzheng-archive/lianzheng_archive "$@"
+          EOF
+            chmod +x "${DEB_STAGE}/opt/lianzheng-archive/lianzheng_archive" "${DEB_STAGE}/opt/lianzheng-archive/launch.sh"
+            ln -s /opt/lianzheng-archive/launch.sh "${DEB_STAGE}/usr/local/bin/lianzheng_archive"
+            cp "ohos/entry/src/main/resources/base/media/icon.png" "${DEB_STAGE}/usr/share/icons/hicolor/256x256/apps/lianzheng-archive.png"
+
+            EDITION_TITLE="管理版"
+            OTHER_ED="user"
+            if [ "$ed" = "user" ]; then
+              EDITION_TITLE="用户版"
+              OTHER_ED="admin"
+            fi
+
+            cat > "${DEB_STAGE}/usr/share/applications/lianzheng-archive.desktop" << EOF
+          [Desktop Entry]
+          Name=廉政档案管理工作台(${EDITION_TITLE})
+          Comment=廉政档案跨平台单机离线管理工作台
+          Exec=/opt/lianzheng-archive/launch.sh
+          Icon=lianzheng-archive
+          Terminal=false
+          Type=Application
+          Categories=Office;Utility;
+          EOF
+
+            cat > "${DEB_STAGE}/DEBIAN/control" << EOF
+          Package: lianzheng-archive-${ed}
+          Version: ${DEB_VER}
+          Section: utils
+          Priority: optional
+          Architecture: arm64
+          Conflicts: lianzheng-archive-${OTHER_ED}
+          Replaces: lianzheng-archive-${OTHER_ED}
+          Recommends: libgtk-3-0, libsqlite3-0, libstdc++6
+          Maintainer: lianzheng
+          Description: 廉政档案跨平台单机离线管理工作台 (${EDITION_TITLE})
+          EOF
+
+            chmod 0755 "${DEB_STAGE}/DEBIAN"
+            dpkg-deb --build "$DEB_STAGE" "dist/lianzheng-archive-${ed}_${DEB_VER}_arm64.deb"
+            rm -rf "$DEB_STAGE"
+          done
+          ls -lh dist/*.tar.gz dist/*.deb
+
+      - name: 上传银河麒麟构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: lianzheng-kylin-arm64
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          retention-days: 30
+
+  publish-release:
+    name: 自动汇总发布 GitHub Release (Windows + 银河麒麟)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-windows-x64
+      - build-kylin-arm64
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 下载全部平台构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: 发布到 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/*.zip
+            release-assets/*.deb
+            release-assets/*.tar.gz
